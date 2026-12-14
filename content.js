@@ -19,16 +19,6 @@ window.SITE = {
     { title: "Ֆուտբոլ Կարեն Պողոսյանի հետ", text: "", id: "PLexGlDWyhJn_3pqDA1L55AN5XYvtSWo6u" }
   ],
 
-  // ---- ԿՈՂՔԻՑ ԲԱՑՎՈՂ ԲԱՆՆԵՐ ----
-  // delay — քանի վայրկյան հետո բացվի. հանելու համար ջնջիր promo-ն
-  promo: {
-    img: "assets/banner-ruben.gif",
-    url: "https://banuchyanformayor.am",
-    label: "banuchyanformayor.am",
-    alt: "Ռուբեն Բանուչյան — 2 — Քաղաքը՝ բոլորին",
-    delay: 3
-  },
-
   // ---- ՆՈՐՈՒԹՅՈՒՆՆԵՐ ----
   // Կարճ տեքստային լուրեր. նորը ավելացրու ամենավերևում։
   // source/url — աղբյուրի անունն ու հղումը (ցույց է տրվում լուրի տակ)
