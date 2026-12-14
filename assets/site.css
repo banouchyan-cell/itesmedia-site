@@ -178,3 +178,7 @@ footer{background:var(--deep);color:#b9c8e6;font-size:14px;padding:28px 0}
 .whole .pic{aspect-ratio:16/9;max-height:none}
 .whole .cap{margin-top:0}
 .face img{object-position:78% 50%}
+
+/* straight red rule between the projects and "Մեր մասին" */
+.about{position:relative;margin-top:56px}
+.about::before{content:"";position:absolute;top:0;left:max(16px,calc((100% - 1184px)/2));right:max(16px,calc((100% - 1184px)/2));height:6px;background:var(--red)}
