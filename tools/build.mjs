@@ -84,7 +84,7 @@ ${main}
 }
 const by = a => [a.author, fmt(a.date)].filter(Boolean).map(esc).join(", ");
 const artImg = a => a.image || (ytId(a.video) ? `https://i.ytimg.com/vi/${ytId(a.video)}/hqdefault.jpg` : "");
-const card = a => `<a class="card" href="${href(a)}"><div class="pic">${artImg(a) ? `<img src="${url(artImg(a))}" alt="" loading="lazy">` : ""}</div><div><span class="kick b">${esc(a.kicker || "Հոդված")}</span><h3>${esc(a.title)}</h3><p class="by">${by(a)}</p></div></a>`;
+const card = a => `<a class="card" href="${href(a)}"><div class="pic${a.imageText ? " face" : ""}">${artImg(a) ? `<img src="${url(artImg(a))}" alt="" loading="lazy">` : ""}</div><div><span class="kick b">${esc(a.kicker || "Հոդված")}</span><h3>${esc(a.title)}</h3><p class="by">${by(a)}</p></div></a>`;
 const nid = n => "n" + hash(n.url || n.title);
 
 // ---- գլխավոր էջ ----
@@ -92,7 +92,7 @@ const projects = S.projects.map(p => ({ ...p, v: V[p.id] || [] })).filter(p => p
 const lead = arts.find(a => a.featured) || arts[0], rest = arts.filter(a => a !== lead).slice(0, 3);
 const latest = projects[0] && { ...projects[0].v[0], project: projects[0].title };
 const sel = lead || projects.length < 2 ? 0 : 1; // երբ գլխավորը թողարկում է, նախագծերում բացում ենք հաջորդը
-const leadHtml = lead ? `<article class="lead">
+const leadHtml = lead ? `<article class="lead${lead.imageText ? " whole" : ""}">
       <a href="${href(lead)}"><div class="pic">${artImg(lead) ? `<img src="${url(artImg(lead))}" alt="${esc(lead.imageAlt)}">` : ""}</div>
       <div class="cap"><span class="kick b">${esc(lead.kicker || "Հոդված")}</span><h1 class="b">${esc(lead.title)}</h1></div></a>
       <p class="dek">${esc(lead.dek)}</p><p class="by">${by(lead)}</p>
@@ -128,7 +128,7 @@ for (const a of arts) {
   const ld = { "@context": "https://schema.org", "@type": "NewsArticle", headline: a.title, datePublished: a.date, image: img ? [new URL(img, BASE).href] : undefined, author: a.author ? { "@type": "Person", name: a.author } : undefined, publisher: { "@type": "Organization", name: "ITES MEDIA" } };
   page({ p: href(a), title: a.title, desc: a.dek || a.title, image: img, type: "article",
     head: `<meta property="article:published_time" content="${esc(a.date)}">\n<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n`,
-    main: `<article class="w art${a.image ? "" : " nopic"}">
+    main: `<article class="w art${a.image ? (a.imageText ? " whole" : "") : " nopic"}">
     ${a.image ? `<div class="pic"><img src="${url(a.image)}" alt="${esc(a.imageAlt)}"></div>` : ""}
     <div class="cap"><span class="kick b">${esc(a.kicker || "Հոդված")}</span><h1 class="b">${esc(a.title)}</h1></div>
     <div class="txt">
