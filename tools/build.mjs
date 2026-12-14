@@ -1,23 +1,22 @@
 // Կայքի հավաքում.  node tools/build.mjs  →  _site/
 //   content.js        — լուրեր, նախագծեր, տվյալներ
 //   videos.js         — թողարկումներ (tools/update_videos.py)
-//   articles/*.json   — հոդվածներ {title, kicker, dek, author, date, image, imageAlt, video, body, draft}
+//   articles/*.json   — հոդվածներ {title, kicker, dek, author, date, image, imageAlt, imageText, video, body, featured, draft, created, updated}
+//   admin/            — ադմինկան (itesmedia.am/admin/), գրում է articles/, media/ և content.js
 //   --samples         — samples/*.json օրինակներն էլ (միայն համակարգչում)
 import fs from "node:fs"; import path from "node:path"; import vm from "node:vm"; import { createHash } from "node:crypto"; import { fileURLToPath } from "node:url";
+import { esc, ytId, url, body } from "../assets/text.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), OUT = path.join(ROOT, "_site"), BASE = "https://itesmedia.am";
 const SAMPLES = process.argv.includes("--samples");
 const at = (...p) => path.join(ROOT, ...p);
 const ctx = { window: {} }; vm.createContext(ctx);
 for (const f of ["content.js", "videos.js"]) vm.runInContext(fs.readFileSync(at(f), "utf8"), ctx, { filename: f });
 const S = ctx.window.SITE, V = ctx.window.VIDEOS || {};
+S.news = S.news.filter(n => !n.hidden); // hidden: true — ադմինկայից թաքցված լուր
 
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const MON = ["հունվարի", "փետրվարի", "մարտի", "ապրիլի", "մայիսի", "հունիսի", "հուլիսի", "օգոստոսի", "սեպտեմբերի", "հոկտեմբերի", "նոյեմբերի", "դեկտեմբերի"];
 const fmt = d => { const [y, m, x] = String(d).slice(0, 10).split("-").map(Number); return m ? `${x} ${MON[m - 1]} ${y}` : ""; };
 const hash = s => createHash("sha1").update(s).digest("hex").slice(0, 8);
-const ytId = u => (String(u || "").match(/(?:v=|youtu\.be\/|embed\/|live\/|shorts\/|^)([\w-]{11})(?:[?&#/]|$)/) || [])[1];
-const url = u => /^(https?:\/\/|\/(?!\/))/i.test(u) ? esc(u) : "#";
-
 // ---- հոդվածներ ----
 const load = dir => fs.existsSync(at(dir)) ? fs.readdirSync(at(dir)).filter(f => f.endsWith(".json")).map(f => {
   const slug = f.slice(0, -5);
@@ -25,19 +24,8 @@ const load = dir => fs.existsSync(at(dir)) ? fs.readdirSync(at(dir)).filter(f =>
   try { return { slug, ...JSON.parse(fs.readFileSync(at(dir, f), "utf8")) }; } catch (e) { throw Error(`${dir}/${f}: ${e.message}`); }
 }) : [];
 const arts = [...load("articles"), ...(SAMPLES ? load("samples") : [])].filter(a => a.title && !a.draft)
-  .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  .sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.created || "").localeCompare(String(a.created || "")));
 const href = a => `/hodvacner/${a.slug}/`;
-
-// տեքստի պարզ ձևավորում՝ ## ենթավերնագիր, > մեջբերում, - ցանկ, **թավ**, [տեքստ](հղում), ![նկարագիր](նկար)
-const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => `<a href="${url(u.replace(/&amp;/g, "&"))}"${/^http/.test(u) ? ' target="_blank" rel="noopener"' : ""}>${t}</a>`);
-const body = t => String(t || "").replace(/\r/g, "").split(/\n\s*\n/).map(b => b.trim()).filter(Boolean).map(b => {
-  let m;
-  if ((m = b.match(/^##\s+(.+)$/))) return `<h2 class="b">${inline(m[1])}</h2>`;
-  if ((m = b.match(/^!\[([^\]]*)\]\((\S+)\)$/))) return `<figure><img src="${url(m[2])}" alt="${esc(m[1])}" loading="lazy">${m[1] ? `<figcaption>${esc(m[1])}</figcaption>` : ""}</figure>`;
-  if (/^>/.test(b)) return `<blockquote><p>${b.split("\n").map(l => inline(l.replace(/^>\s?/, ""))).join("<br>")}</p></blockquote>`;
-  if (b.split("\n").every(l => /^-\s/.test(l))) return `<ul>${b.split("\n").map(l => `<li>${inline(l.slice(2))}</li>`).join("")}</ul>`;
-  return `<p>${b.split("\n").map(inline).join("<br>")}</p>`;
-}).join("\n");
 
 // ---- ընդհանուր կաղապար ----
 const ver = f => `/assets/${f}?v=${hash(fs.readFileSync(at("assets", f)))}`;
@@ -161,6 +149,9 @@ page({ p: "/404.html", title: "Էջը չի գտնվել", desc: "", main: `<div 
 fs.cpSync(at("assets"), path.join(OUT, "assets"), { recursive: true });
 fs.cpSync(at("media"), path.join(OUT, "media"), { recursive: true });
 if (SAMPLES) fs.cpSync(at("mock"), path.join(OUT, "media"), { recursive: true });
+const adm = fs.readFileSync(at("admin/index.html"), "utf8").replace(/\/assets\/(admin\.(?:css|mjs))/g, (_, f) => ver(f));
+fs.cpSync(at("admin"), path.join(OUT, "admin"), { recursive: true }); fs.writeFileSync(path.join(OUT, "admin/index.html"), adm);
+fs.writeFileSync(path.join(OUT, "build.json"), JSON.stringify({ sha: process.env.GITHUB_SHA || "", time: new Date().toISOString() }));
 fs.copyFileSync(at("CNAME"), path.join(OUT, "CNAME"));
 fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${BASE}/sitemap.xml\n`);
 fs.writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(p => `<url><loc>${BASE}${p}</loc></url>`).join("")}</urlset>\n`);
