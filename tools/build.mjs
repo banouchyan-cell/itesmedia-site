@@ -90,8 +90,17 @@ const nid = n => "n" + hash(n.url || n.title);
 // ---- գլխավոր էջ ----
 const projects = S.projects.map(p => ({ ...p, v: V[p.id] || [] })).filter(p => p.v.length).sort((a, b) => b.v[0].date.localeCompare(a.v[0].date));
 const lead = arts.find(a => a.featured) || arts[0], rest = arts.filter(a => a !== lead).slice(0, 3);
-const latest = projects[0] && { ...projects[0].v[0], project: projects[0].title };
-const sel = lead || projects.length < 2 ? 0 : 1; // երբ գլխավորը թողարկում է, նախագծերում բացում ենք հաջորդը
+// «Վերջինները»՝ սկզբում ալիքի ամենանոր վիդեոն, հետո յուրաքանչյուր նախագծի վերջինը (և ալիքի նորերը, որ նախագծի մեջ չեն)
+const newer = (a, b) => b.date.localeCompare(a.date), key = v => v.title.trim().toLowerCase();
+const inProj = projects.flatMap(p => p.v.map(v => ({ ...v, project: p.title })));
+const known = new Set(inProj.flatMap(v => [v.id, key(v)]));
+const loose = (V.latest || []).filter(v => !known.has(v.id) && !known.has(key(v)));
+const first = [...inProj, ...loose].sort(newer)[0];
+const newest = first ? [first, ...[...projects.map(p => inProj.find(v => v.project === p.title && v.id !== first.id)).filter(Boolean), ...loose.filter(v => v !== first)].sort(newer)] : [];
+const tabs = [{ title: "Վերջինները", v: newest, all: S.socials.YouTube, allText: "Մեր YouTube ալիքը →" },
+  ...projects.map(p => ({ ...p, all: `https://www.youtube.com/playlist?list=${p.id}`, allText: "Բոլոր թողարկումները YouTube-ում →" }))].filter(t => t.v.length);
+const sel = lead || tabs.length < 3 ? 0 : 2; // երբ գլխավորը հենց վերջին վիդեոն է, բացում ենք հաջորդ նախագիծը
+const latest = newest[0] && { project: "Նոր վիդեո", ...newest[0] };
 const leadHtml = lead ? `<article class="lead${lead.imageText ? " whole" : ""}">
       <a href="${href(lead)}"><div class="pic">${artImg(lead) ? `<img src="${url(artImg(lead))}" alt="${esc(lead.imageAlt)}">` : ""}</div>
       <div class="cap"><span class="kick b">${esc(lead.kicker || "Հոդված")}</span><h1 class="b">${esc(lead.title)}</h1></div></a>
@@ -101,7 +110,7 @@ const leadHtml = lead ? `<article class="lead${lead.imageText ? " whole" : ""}">
       <div class="cap"><span class="kick b">${esc(latest.project)}</span><h1 class="b">${esc(latest.title)}</h1></div></a>
       <p class="by">${fmt(latest.date)}</p>
     </article>` : "";
-const ep = (v, k) => `<button class="ep" data-v="${esc(v.id)}"><span class="pic"><img src="https://i.ytimg.com/vi/${esc(v.id)}/${k ? "mqdefault" : "maxresdefault"}.jpg" alt="" loading="lazy"></span><span><span class="t">${esc(v.title)}</span><span class="d">${fmt(v.date)}</span></span></button>`;
+const ep = (v, k) => `<button class="ep" data-v="${esc(v.id)}"><span class="pic"><img src="https://i.ytimg.com/vi/${esc(v.id)}/${k ? "mqdefault" : "maxresdefault"}.jpg" alt="" loading="lazy"></span><span><span class="t">${esc(v.title)}</span><span class="d">${v.project ? esc(v.project) + ", " : ""}${fmt(v.date)}</span></span></button>`;
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT);
 page({ p: "/", title: `ITES MEDIA — ${S.slogan}`, desc: S.about, image: lead && artImg(lead), main: `
   <div class="w front">
@@ -114,8 +123,8 @@ page({ p: "/", title: `ITES MEDIA — ${S.slogan}`, desc: S.about, image: lead &
   </section>` : ""}
   <section class="w proj" id="projects">
     <div class="sec"><h2 class="b">Նախագծեր</h2></div>
-    <div class="tabs b" role="tablist">${projects.map((p, i) => `<button role="tab" id="t${i}" aria-controls="p${i}" aria-selected="${i === sel}">${esc(p.title)}</button>`).join("")}</div>
-    ${projects.map((p, i) => `<div class="eps" role="tabpanel" id="p${i}" aria-labelledby="t${i}"${i !== sel ? " hidden" : ""}>${p.v.slice(0, 5).map(ep).join("")}<a class="all" href="https://www.youtube.com/playlist?list=${esc(p.id)}" target="_blank" rel="noopener">Բոլոր թողարկումները YouTube-ում →</a></div>`).join("")}
+    <div class="tabs b" role="tablist">${tabs.map((p, i) => `<button role="tab" id="t${i}" aria-controls="p${i}" aria-selected="${i === sel}">${esc(p.title)}</button>`).join("")}</div>
+    ${tabs.map((p, i) => `<div class="eps" role="tabpanel" id="p${i}" aria-labelledby="t${i}"${i !== sel ? " hidden" : ""}>${p.v.slice(0, 5).map(ep).join("")}<a class="all" href="${url(p.all)}" target="_blank" rel="noopener">${p.allText}</a></div>`).join("")}
   </section>
   <section class="w about" id="about">
     <div><h2 class="b">Մեր մասին</h2><p>${esc(S.about)}</p>${S.contact.email ? `<p class="ct"><a href="mailto:${esc(S.contact.email)}">${esc(S.contact.email)}</a></p>` : ""}${S.contact.phone ? `<p class="ct"><a href="tel:${esc(S.contact.phone.replace(/[^\d+]/g, ""))}">${esc(S.contact.phone)}</a></p>` : ""}</div>
