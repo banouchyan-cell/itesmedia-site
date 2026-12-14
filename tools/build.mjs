@@ -112,11 +112,11 @@ page({ p: "/", title: `ITES MEDIA — ${S.slogan}`, desc: S.about, image: lead &
     <div class="sec"><h2 class="b">Հոդվածներ</h2><a class="all" href="/hodvacner/">Բոլորը →</a></div>
     <div class="cards">${rest.map(card).join("")}</div>
   </section>` : ""}
-  <section class="proj" id="projects"><div class="w">
+  <section class="w proj" id="projects">
     <div class="sec"><h2 class="b">Նախագծեր</h2></div>
-    <div class="pg"><div class="tabs b" role="tablist">${projects.map((p, i) => `<button role="tab" id="t${i}" aria-controls="p${i}" aria-selected="${i === sel}">${esc(p.title)}</button>`).join("")}</div>
-    <div>${projects.map((p, i) => `<div class="eps" role="tabpanel" id="p${i}" aria-labelledby="t${i}"${i !== sel ? " hidden" : ""}>${p.v.slice(0, 5).map(ep).join("")}<a class="allv" href="https://www.youtube.com/playlist?list=${esc(p.id)}" target="_blank" rel="noopener">Բոլոր թողարկումները YouTube-ում →</a></div>`).join("")}</div></div>
-  </div></section>
+    <div class="tabs b" role="tablist">${projects.map((p, i) => `<button role="tab" id="t${i}" aria-controls="p${i}" aria-selected="${i === sel}">${esc(p.title)}</button>`).join("")}</div>
+    ${projects.map((p, i) => `<div class="eps" role="tabpanel" id="p${i}" aria-labelledby="t${i}"${i !== sel ? " hidden" : ""}>${p.v.slice(0, 5).map(ep).join("")}<a class="all" href="https://www.youtube.com/playlist?list=${esc(p.id)}" target="_blank" rel="noopener">Բոլոր թողարկումները YouTube-ում →</a></div>`).join("")}
+  </section>
   <section class="w about" id="about">
     <div><h2 class="b">Մեր մասին</h2><p>${esc(S.about)}</p>${S.contact.email ? `<p class="ct"><a href="mailto:${esc(S.contact.email)}">${esc(S.contact.email)}</a></p>` : ""}${S.contact.phone ? `<p class="ct"><a href="tel:${esc(S.contact.phone.replace(/[^\d+]/g, ""))}">${esc(S.contact.phone)}</a></p>` : ""}</div>
     <div class="soc b">${Object.entries(S.socials).map(([k, u]) => `<a href="${url(u)}" target="_blank" rel="noopener">${esc(k)}</a>`).join("")}</div>
