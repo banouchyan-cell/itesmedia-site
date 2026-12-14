@@ -112,7 +112,6 @@ page({ p: "/", title: `ITES MEDIA — ${S.slogan}`, desc: S.about, image: lead &
     <div class="sec"><h2 class="b">Հոդվածներ</h2><a class="all" href="/hodvacner/">Բոլորը →</a></div>
     <div class="cards">${rest.map(card).join("")}</div>
   </section>` : ""}
-  <div class="cut"></div>
   <section class="proj" id="projects"><div class="w">
     <div class="sec"><h2 class="b">Նախագծեր</h2></div>
     <div class="pg"><div class="tabs b" role="tablist">${projects.map((p, i) => `<button role="tab" id="t${i}" aria-controls="p${i}" aria-selected="${i === sel}">${esc(p.title)}</button>`).join("")}</div>
