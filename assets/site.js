@@ -13,7 +13,7 @@
     if (v && modal) {
       e.preventDefault();
       box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.dataset.v)}?autoplay=1" allow="autoplay; fullscreen; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-      modal.classList.add("on"); modal.querySelector("button").focus();
+      modal.classList.toggle("tall", "tall" in v.dataset); modal.classList.add("on"); modal.querySelector("button").focus();
       return;
     }
     if (modal && (e.target === modal || e.target.closest("#m button"))) return close();

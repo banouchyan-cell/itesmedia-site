@@ -5,7 +5,8 @@
 
 Կարդում է content.js-ի projects ցանկի փլեյլիստները, YouTube-ի RSS-ից
 վերցնում յուրաքանչյուրի վերջին 6 թողարկումները և գրում videos.js-ում։
-"latest"-ը ամբողջ ալիքի վերջին վիդեոներն են՝ առանց Shorts-երի։
+"latest"-ը ալիքի վերջին մեծ վիդեոներն ու եթերներն են (առանց Shorts-երի),
+"shorts"-ը՝ «Կարճ լուրեր» շարքի ռիլերը, SHORTS_FROM-ից սկսած։
 """
 import json
 import re
@@ -16,6 +17,9 @@ from pathlib import Path
 
 PER_PROJECT = 6
 CHANNEL = "UCE1Jzf_Xcv3FBA0CqJ-5KfQ"  # youtube.com/@ites_media
+# YouTube-ի պատրաստի ցանկերը՝ մեծ վիդեոներ, եթերներ, Shorts
+LONG, LIVE, SHORTS = (f"playlist_id={p}{CHANNEL[2:]}" for p in ("UULF", "UULV", "UUSH"))
+SHORTS_FROM = "2026-12-20"  # սրանից հին Shorts-երը վերնագիր չունեն
 ROOT = Path(__file__).resolve().parent.parent
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
 
@@ -42,25 +46,31 @@ def fetch(query):
         root = ET.fromstring(r.read())
     items = []
     for e in root.findall("a:entry", NS):
-        link = e.find("a:link", NS)
-        if query.startswith("channel_id") and link is not None and "/shorts/" in link.get("href", ""):
-            continue
         items.append({
             "id": e.find("yt:videoId", NS).text,
             "title": e.find("a:title", NS).text,
             "date": e.find("a:published", NS).text[:10],
         })
     items.sort(key=lambda v: v["date"], reverse=True)
-    return items[:PER_PROJECT]
+    return items
+
+
+def latest():
+    return sorted(fetch(LONG) + fetch(LIVE), key=lambda v: v["date"], reverse=True)
+
+
+def shorts():
+    return [v for v in fetch(SHORTS) if v["date"] >= SHORTS_FROM]
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     out, old = {}, previous()
-    for pid in ["latest", *playlist_ids()]:
+    for pid in ["latest", "shorts", *playlist_ids()]:
         try:
-            out[pid] = fetch(f"channel_id={CHANNEL}" if pid == "latest" else f"playlist_id={pid}")
+            special = {"latest": latest, "shorts": shorts}.get(pid)
+            out[pid] = (special() if special else fetch(f"playlist_id={pid}"))[:PER_PROJECT]
             print(f"{pid}: {len(out[pid])} վիդեո")
         except Exception as ex:  # keep going if one playlist fails
             print(f"{pid}: ՍԽԱԼ {ex}", file=sys.stderr)
