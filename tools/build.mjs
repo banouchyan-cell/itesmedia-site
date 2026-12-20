@@ -98,11 +98,11 @@ const leadHtml = lead ? `<article class="lead${lead.imageText ? " whole" : ""}">
       <div class="cap"><span class="kick b">${esc(latest.project)}</span><h1 class="b">${esc(latest.title)}</h1></div></a>
       <p class="by">${fmt(latest.date)}</p>
     </article>` : "";
-// «Կարճ լուրեր»՝ YouTube Shorts. շարքը երևում է, երբ կա գոնե 4 ռիլ
+// «Հակիրճ»՝ YouTube Shorts. շարքը երևում է, երբ կա գոնե 4 ռիլ
 const shorts = SAMPLES ? JSON.parse(fs.readFileSync(at("mock/shorts.json"), "utf8")) : (V.shorts || []);
 const short = v => `<a class="short" href="https://www.youtube.com/shorts/${esc(v.id)}" data-v="${esc(v.id)}" data-tall><span class="pic"><img src="${esc(v.image || `https://i.ytimg.com/vi/${v.id}/maxresdefault.jpg`)}" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg'" alt="" loading="lazy"></span><span class="t">${esc(v.title)}</span><span class="d">${fmt(v.date)}</span></a>`;
 const shortsHtml = shorts.length >= 4 ? `<section class="w shorts" id="shorts">
-    <div class="sec"><h2 class="b">Կարճ լուրեր</h2><a class="all" href="${url(S.socials.YouTube)}/shorts" target="_blank" rel="noopener">Բոլորը →</a></div>
+    <div class="sec"><h2 class="b">Հակիրճ</h2><a class="all" href="${url(S.socials.YouTube)}/shorts" target="_blank" rel="noopener">Բոլորը →</a></div>
     <div class="reel">${shorts.slice(0, 5).map(short).join("")}</div>
   </section>` : "";
 const ep = (v, k) => `<button class="ep" data-v="${esc(v.id)}"><span class="pic"><img src="https://i.ytimg.com/vi/${esc(v.id)}/${k ? "mqdefault" : "maxresdefault"}.jpg" alt="" loading="lazy"></span><span><span class="t">${esc(v.title)}</span><span class="d">${v.project ? esc(v.project) + ", " : ""}${fmt(v.date)}</span></span></button>`;
