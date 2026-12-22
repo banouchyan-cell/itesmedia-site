@@ -30,7 +30,7 @@ const href = a => `/hodvacner/${a.slug}/`;
 // ---- ընդհանուր կաղապար ----
 const ver = f => `/assets/${f}?v=${hash(fs.readFileSync(at("assets", f)))}`;
 const [w2, w1] = (() => { const w = S.slogan.trim().split(/\s+/); return [w.pop(), w.join(" ")]; })();
-const nav = [["/hodvacner/", "Հոդվածներ", arts.length], ["/#projects", "Նախագծեր", 1], ["/lrahos/", "Լրահոս", 1], ["/#about", "Մեր մասին", 1]].filter(n => n[2]);
+const nav = [["/#projects", "Նախագծեր", 1], ["/lrahos/", "Լրահոս", 1], ["/hodvacner/", "Հոդվածներ", arts.length], ["/#about", "Մեր մասին", 1]].filter(n => n[2]);
 const pages = [];
 function page({ p, title, desc, image, type = "website", main, head = "" }) {
   const full = p === "/" ? `ITES MEDIA — ${S.slogan}` : `${title} — ITES MEDIA`, img = new URL(image || "/assets/og.jpg", BASE).href;
@@ -83,45 +83,50 @@ const newer = (a, b) => b.date.localeCompare(a.date), key = v => v.title.trim().
 const inProj = projects.flatMap(p => p.v.map(v => ({ ...v, project: p.title })));
 const known = new Set(inProj.flatMap(v => [v.id, key(v)]));
 const loose = (V.latest || []).filter(v => !known.has(v.id) && !known.has(key(v)));
-const first = [...inProj, ...loose].sort(newer)[0];
-const newest = first ? [first, ...[...projects.map(p => inProj.find(v => v.project === p.title && v.id !== first.id)).filter(Boolean), ...loose.filter(v => v !== first)].sort(newer)] : [];
+// «Հակիրճ»-ի ամենանոր ռիլն էլ է մտնում «Վերջինները» (ուղղահայաց պատուհանով)
+const shortNew = !SAMPLES && (V.shorts || [])[0] ? [{ ...V.shorts[0], project: "Հակիրճ", tall: true }] : [];
+const first = [...shortNew, ...inProj, ...loose].sort(newer)[0];
+const newest = first ? [first, ...[...shortNew, ...projects.map(p => inProj.find(v => v.project === p.title && v.id !== first.id)).filter(Boolean), ...loose].filter(v => v !== first).sort(newer)] : [];
 const tabs = [{ title: "Վերջինները", v: newest, all: S.socials.YouTube, allText: "Մեր YouTube ալիքը →" },
   ...projects.map(p => ({ ...p, all: `https://www.youtube.com/playlist?list=${p.id}`, allText: "Բոլոր թողարկումները YouTube-ում →" }))].filter(t => t.v.length);
-const sel = lead || tabs.length < 3 ? 0 : 2; // երբ գլխավորը հենց վերջին վիդեոն է, բացում ենք հաջորդ նախագիծը
+const sel = 0;
 const latest = newest[0] && { project: "Նոր վիդեո", ...newest[0] };
 const leadHtml = lead ? `<article class="lead${lead.imageText ? " whole" : ""}">
       <a href="${href(lead)}"><div class="pic">${artImg(lead) ? `<img src="${url(artImg(lead))}" alt="${esc(lead.imageAlt)}">` : ""}</div>
       <div class="cap"><span class="kick b">${esc(lead.kicker || "Հոդված")}</span><h1 class="b">${esc(lead.title)}</h1></div></a>
-      <p class="dek">${esc(lead.dek)}</p><p class="by">${by(lead)}</p>
+      ${rest.length ? `<p class="dek">${esc(lead.dek)}</p><p class="by">${by(lead)}</p>` : ""}
     </article>` : latest ? `<article class="lead">
       <a href="https://www.youtube.com/watch?v=${latest.id}" data-v="${latest.id}"><div class="pic play"><img src="https://i.ytimg.com/vi/${latest.id}/maxres2.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${latest.id}/hqdefault.jpg'" alt=""></div>
       <div class="cap"><span class="kick b">${esc(latest.project)}</span><h1 class="b">${esc(latest.title)}</h1></div></a>
       <p class="by">${fmt(latest.date)}</p>
     </article>` : "";
 // «Հակիրճ»՝ YouTube Shorts. շարքը երևում է, երբ կա գոնե 4 ռիլ
-const shorts = SAMPLES ? JSON.parse(fs.readFileSync(at("mock/shorts.json"), "utf8")) : (V.shorts || []);
+const shorts = SAMPLES ? JSON.parse(fs.readFileSync(at("mock/shorts.json"), "utf8")) : (V.shorts || []).filter(v => !(newest[0] && newest[0].id === v.id)); // «Վերջինները»-ի մեծ պատուհանում արդեն երևացողը չենք կրկնում
 const short = v => `<a class="short" href="https://www.youtube.com/shorts/${esc(v.id)}" data-v="${esc(v.id)}" data-tall><span class="pic"><img src="${esc(v.image || `https://i.ytimg.com/vi/${v.id}/maxresdefault.jpg`)}" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg'" alt="" loading="lazy"></span><span class="t">${esc(v.title)}</span><span class="d">${fmt(v.date)}</span></a>`;
 const shortsHtml = shorts.length >= 4 ? `<section class="w shorts" id="shorts">
     <div class="sec"><h2 class="b">Հակիրճ</h2><a class="all" href="${url(S.socials.YouTube)}/shorts" target="_blank" rel="noopener">Բոլորը →</a></div>
     <div class="reel">${shorts.slice(0, 5).map(short).join("")}</div>
   </section>` : "";
-const ep = (v, k) => `<button class="ep" data-v="${esc(v.id)}"><span class="pic"><img src="https://i.ytimg.com/vi/${esc(v.id)}/${k ? "mqdefault" : "maxresdefault"}.jpg" alt="" loading="lazy"></span><span><span class="t">${esc(v.title)}</span><span class="d">${v.project ? esc(v.project) + ", " : ""}${fmt(v.date)}</span></span></button>`;
+const ep = (v, k) => `<button class="ep${v.tall ? " tall" : ""}" data-v="${esc(v.id)}"${v.tall ? " data-tall" : ""}><span class="pic">${v.tall ? `<img class="bg" src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" loading="lazy">` : ""}<img src="https://i.ytimg.com/vi/${esc(v.id)}/${k && !v.tall ? "mqdefault" : "maxresdefault"}.jpg" alt="" loading="lazy"></span><span><span class="t">${esc(v.title)}</span><span class="d">${v.project ? esc(v.project) + ", " : ""}${fmt(v.date)}</span></span></button>`;
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT);
 page({ p: "/", title: `ITES MEDIA — ${S.slogan}`, desc: S.about, image: lead && artImg(lead), main: `
-  <div class="w front">
-    ${leadHtml}
-    <aside class="rail" id="news"><h2 class="b">Լրահոս</h2><ol>${S.news.slice(0, 6).map(n => `<li><a href="/lrahos/#${nid(n)}">${esc(n.title)}<small>${esc(n.source)}</small></a></li>`).join("")}</ol><a class="all" href="/lrahos/">Բոլոր լուրերը →</a></aside>
-  </div>
-  ${shortsHtml}
-  ${rest.length ? `<section class="w arts" id="articles">
-    <div class="sec"><h2 class="b">Հոդվածներ</h2><a class="all" href="/hodvacner/">Բոլորը →</a></div>
-    <div class="cards">${rest.map(card).join("")}</div>
-  </section>` : ""}
-  <section class="w proj" id="projects">
+  <section class="w proj top" id="projects">
     <div class="sec"><h2 class="b">Նախագծեր</h2></div>
     <div class="tabs b" role="tablist">${tabs.map((p, i) => `<button role="tab" id="t${i}" aria-controls="p${i}" aria-selected="${i === sel}">${esc(p.title)}</button>`).join("")}</div>
     ${tabs.map((p, i) => `<div class="eps" role="tabpanel" id="p${i}" aria-labelledby="t${i}"${i !== sel ? " hidden" : ""}>${p.v.slice(0, 5).map(ep).join("")}<a class="all" href="${url(p.all)}" target="_blank" rel="noopener">${p.allText}</a></div>`).join("")}
   </section>
+  ${shortsHtml}
+  ${S.news.length ? `<section class="w news" id="news">
+    <div class="sec"><h2 class="b">Լրահոս</h2><a class="all" href="/lrahos/">Բոլորը →</a></div>
+    <ol>${S.news.slice(0, 6).map(n => `<li><a href="/lrahos/#${nid(n)}">${esc(n.title)}<small>${esc(n.source)}, ${fmt(n.date)}</small></a></li>`).join("")}</ol>
+  </section>` : ""}
+  ${lead ? `<section class="w arts" id="articles">
+    <div class="sec"><h2 class="b">Հոդվածներ</h2><a class="all" href="/hodvacner/">Բոլորը →</a></div>
+    <div class="front">
+    ${leadHtml}
+    <div class="side">${rest.length ? rest.map(card).join("") : `<p class="dek">${esc(lead.dek)}</p><p class="by">${by(lead)}</p><a class="all" href="${href(lead)}">Կարդալ →</a>`}</div>
+    </div>
+  </section>` : ""}
   <section class="w about" id="about">
     <div><h2 class="b">Մեր մասին</h2><p>${esc(S.about)}</p>${S.contact.email ? `<p class="ct"><a href="mailto:${esc(S.contact.email)}">${esc(S.contact.email)}</a></p>` : ""}${S.contact.phone ? `<p class="ct"><a href="tel:${esc(S.contact.phone.replace(/[^\d+]/g, ""))}">${esc(S.contact.phone)}</a></p>` : ""}</div>
     <div class="soc b">${Object.entries(S.socials).map(([k, u]) => `<a href="${url(u)}" target="_blank" rel="noopener">${esc(k)}</a>`).join("")}</div>

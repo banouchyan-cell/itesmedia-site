@@ -53,7 +53,21 @@ nav a:hover{border-color:var(--red)}
 .card:hover h3{color:var(--red)}
 
 /* projects: a player with its playlist, on the same white page */
-.proj{padding-bottom:24px}
+.proj{padding-bottom:72px}
+.proj.top{padding-top:32px}
+/* լրահոս՝ ամբողջ լայնությամբ, 3 սյունակ */
+.news{padding-bottom:72px}
+.news ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;border-top:3px solid var(--blue)}
+.news li{border-bottom:1px solid var(--line)}
+.news li a{display:block;padding:14px 0;font-weight:500;font-size:16px;line-height:1.5}
+.news li a:hover{color:var(--red)}
+.news small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:4px}
+.arts .front{padding:0}
+.side .dek{font-size:18px}
+.side .card{display:grid;grid-template-columns:148px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.side .card:first-child{padding-top:0}
+.side .card .kick{margin:0;font-size:15px;padding:5px 8px 2px}
+.side .card h3{font-size:16px;margin-top:8px}
 .tabs{display:flex;flex-wrap:wrap;gap:4px 34px;border-bottom:3px solid var(--blue);margin-bottom:28px}
 .tabs button{font-size:27px;color:#6d7a94;padding:8px 0 7px;border-bottom:6px solid transparent;white-space:nowrap}
 .tabs button:hover{color:var(--blue)}
@@ -62,9 +76,11 @@ nav a:hover{border-color:var(--red)}
 .eps[hidden]{display:none}
 .ep{display:grid;grid-template-columns:148px minmax(0,1fr);gap:16px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line)}
 .ep:nth-child(2){padding-top:0}
-.ep:first-child{grid-row:1/-1;display:block;padding:0;border:0}
+.ep:first-child{grid-row:1/-1;align-self:start;display:block;padding:0;border:0}
 .ep .pic{display:block;position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--deep)}
 .ep .pic img{height:100%;object-fit:cover}
+.ep.tall .pic img{position:absolute;top:0;left:50%;transform:translateX(-50%);width:auto;height:100%;aspect-ratio:9/16;object-fit:cover}
+.ep.tall .pic img.bg{left:0;width:100%;aspect-ratio:auto;filter:blur(18px) brightness(.55);transform:scale(1.15)}
 .ep:first-child .pic::after{content:"";position:absolute;left:0;bottom:0;width:72px;height:72px;background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M7 5l12 7-12 7z'/%3E%3C/svg%3E") center/38px no-repeat}
 .ep .t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:15px;font-weight:500;line-height:1.45}
 .ep:first-child .t{font-size:24px;font-weight:600;line-height:1.38;margin-top:16px;-webkit-line-clamp:6}
@@ -92,6 +108,7 @@ footer{background:var(--deep);color:#b9c8e6;font-size:14px;padding:28px 0}
   .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:24px}
   .eps{gap:0 28px}
   .ep{grid-template-columns:112px minmax(0,1fr);gap:12px}
+  .news ol{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:700px){
   html{scroll-padding-top:112px}
@@ -113,6 +130,11 @@ footer{background:var(--deep);color:#b9c8e6;font-size:14px;padding:28px 0}
   .card h3{font-size:16px;margin-top:8px}
   .arts{padding-bottom:40px}
   .rail li:nth-child(n+5){display:none}
+  .news ol{grid-template-columns:minmax(0,1fr)}
+  .news li:nth-child(n+5){display:none}
+  .news,.proj{padding-bottom:48px}
+  .proj.top{padding-top:20px}
+  .side .card{grid-template-columns:128px minmax(0,1fr);border-top:0}
   .tabs{margin:0 -16px 20px;padding:0 16px}
   .tabs button{font-size:23px}
   .eps{display:block}.eps[hidden]{display:none}
