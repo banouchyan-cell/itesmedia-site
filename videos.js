@@ -34,6 +34,11 @@ window.VIDEOS = {
  ],
  "shorts": [
   {
+   "id": "xC6HTbd7kCc",
+   "title": "Վարորդների համար նոր տուգանքներ՝ հունվարի 1-ից",
+   "date": "2026-12-27"
+  },
+  {
    "id": "hNREoqfQU5Q",
    "title": "Գիշերը Թալինի մոտ երկրաշարժ է եղել",
    "date": "2026-12-27"
@@ -57,11 +62,6 @@ window.VIDEOS = {
    "id": "3a2sk71w4Mg",
    "title": "Հեղուկ գազը մեկ շաբաթում թանկացել է մինչև 300 դրամ",
    "date": "2026-12-25"
-  },
-  {
-   "id": "AIUCBurBjTY",
-   "title": "Օրվա 4 լուրը. 24 դեկտեմբերի",
-   "date": "2026-12-24"
   }
  ],
  "PLexGlDWyhJn_Vweezn5JVjwl87lwXd5SR": [
