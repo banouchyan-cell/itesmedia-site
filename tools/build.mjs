@@ -32,6 +32,12 @@ const ver = f => `/assets/${f}?v=${hash(fs.readFileSync(at("assets", f)))}`;
 const [w2, w1] = (() => { const w = S.slogan.trim().split(/\s+/); return [w.pop(), w.join(" ")]; })();
 const nav = [["/#projects", "Նախագծեր", 1], ["/lrahos/", "Լրահոս", 1], ["/hodvacner/", "Հոդվածներ", arts.length], ["/#about", "Մեր մասին", 1]].filter(n => n[2]);
 const pages = [];
+// ---- Google Analytics ---- միայն itesmedia.am-ում, ոչ ադմինկայում. դատարկ GA = անջատված
+const GA = "G-672J429THP";
+if (GA && !/^G-[A-Z0-9]{6,14}$/.test(GA)) throw Error("bad GA id");
+const EEA = "AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE,IS,LI,NO,GB,CH".split(",");
+const gaHead = GA ? `<script src="${ver("ga.js")}" data-ga="${GA}" data-eea="${EEA.join()}" defer></script>\n` : "";
+const gaBar = GA ? `<div class="ck" id="ck" hidden><p>Կայքն օգտագործում է cookie-ներ՝ այցելությունները հաշվելու համար։</p><button data-ck="1">Լավ</button><button data-ck="0">Հրաժարվել</button></div>\n` : "";
 function page({ p, title, desc, image, type = "website", main, head = "" }) {
   const full = p === "/" ? `ITES MEDIA — ${S.slogan}` : `${title} — ITES MEDIA`, img = new URL(image || "/assets/og.jpg", BASE).href;
   const html = `<!doctype html>
@@ -50,7 +56,7 @@ function page({ p, title, desc, image, type = "website", main, head = "" }) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${ver("site.css")}">
-${head}</head>
+${head}${gaHead}</head>
 <body>
 <header><div class="w bar">
   <a class="logo" href="/"><img src="/assets/logo.jpg" alt="ITES MEDIA"></a>
@@ -62,7 +68,7 @@ ${main}
 </main>
 <footer><div class="w">© ${new Date().getFullYear()} ITES MEDIA</div></footer>
 <div class="modal" id="m"><button aria-label="Փակել">×</button><div></div></div>
-<script src="${ver("site.js")}" defer></script>
+${gaBar}<script src="${ver("site.js")}" defer></script>
 </body>
 </html>
 `;
