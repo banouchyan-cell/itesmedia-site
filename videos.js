@@ -34,6 +34,11 @@ window.VIDEOS = {
  ],
  "shorts": [
   {
+   "id": "GeTLC998jD0",
+   "title": "2027-ին հոսանքի սակագինը չի փոխվի",
+   "date": "2026-12-28"
+  },
+  {
    "id": "d4aqX-guW7E",
    "title": "ԱՄՆ-ն հարվածել է Կուբային",
    "date": "2026-12-28"
@@ -57,11 +62,6 @@ window.VIDEOS = {
    "id": "4dkuzd8ykd4",
    "title": "Հունվարի 1-ից սոցքարտի համար կունենան բոլորը",
    "date": "2026-12-26"
-  },
-  {
-   "id": "oiJ1f54eDOI",
-   "title": "Օրվա 4 լուրը. 25 դեկտեմբերի",
-   "date": "2026-12-25"
   }
  ],
  "PLexGlDWyhJn_Vweezn5JVjwl87lwXd5SR": [
