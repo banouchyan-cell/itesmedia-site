@@ -34,6 +34,11 @@ window.VIDEOS = {
  ],
  "shorts": [
   {
+   "id": "UFUQzfJ4Wx4",
+   "title": "Օրվա 4 լուրը. 30 դեկտեմբերի",
+   "date": "2026-12-30"
+  },
+  {
    "id": "QpCkAkkpQOM",
    "title": "Աշխատավարձից 2 000 դրամ կպահվի ապահովագրության համար",
    "date": "2026-12-30"
@@ -57,11 +62,6 @@ window.VIDEOS = {
    "id": "d4aqX-guW7E",
    "title": "ԱՄՆ-ն հարվածել է Կուբային",
    "date": "2026-12-28"
-  },
-  {
-   "id": "0X_GE2ZUyVk",
-   "title": "Օրվա 4 լուրը. 27 դեկտեմբերի",
-   "date": "2026-12-27"
   }
  ],
  "PLexGlDWyhJn_Vweezn5JVjwl87lwXd5SR": [
