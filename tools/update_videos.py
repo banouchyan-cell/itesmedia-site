@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 PER_PROJECT = 6
+PER_SHORTS = 12  # 5-ը կարող է «Վերջինները»-ում լինել, հաջորդները՝ «Հակիրճ»-ում
 CHANNEL = "UCE1Jzf_Xcv3FBA0CqJ-5KfQ"  # youtube.com/@ites_media
 # YouTube-ի պատրաստի ցանկերը՝ մեծ վիդեոներ, եթերներ, Shorts
 LONG, LIVE, SHORTS = (f"playlist_id={p}{CHANNEL[2:]}" for p in ("UULF", "UULV", "UUSH"))
@@ -70,7 +71,7 @@ def main():
     for pid in ["latest", "shorts", *playlist_ids()]:
         try:
             special = {"latest": latest, "shorts": shorts}.get(pid)
-            out[pid] = (special() if special else fetch(f"playlist_id={pid}"))[:PER_PROJECT]
+            out[pid] = (special() if special else fetch(f"playlist_id={pid}"))[:PER_SHORTS if pid == "shorts" else PER_PROJECT]
             print(f"{pid}: {len(out[pid])} վիդեո")
         except Exception as ex:  # keep going if one playlist fails
             print(f"{pid}: ՍԽԱԼ {ex}", file=sys.stderr)

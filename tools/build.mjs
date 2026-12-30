@@ -84,15 +84,14 @@ const nid = n => "n" + hash(n.url || n.title);
 // ---- գլխավոր էջ ----
 const projects = S.projects.map(p => ({ ...p, v: V[p.id] || [] })).filter(p => p.v.length).sort((a, b) => b.v[0].date.localeCompare(a.v[0].date));
 const lead = arts.find(a => a.featured) || arts[0], rest = arts.filter(a => a !== lead).slice(0, 3);
-// «Վերջինները»՝ սկզբում ալիքի ամենանոր վիդեոն, հետո յուրաքանչյուր նախագծի վերջինը (և ալիքի նորերը, որ նախագծի մեջ չեն)
+// «Վերջինները»՝ ալիքի ամենանոր 5 տեսանյութը ըստ ամսաթվի՝ ռիլ, եթեր թե թողարկում
 const newer = (a, b) => b.date.localeCompare(a.date), key = v => v.title.trim().toLowerCase();
 const inProj = projects.flatMap(p => p.v.map(v => ({ ...v, project: p.title })));
 const known = new Set(inProj.flatMap(v => [v.id, key(v)]));
 const loose = (V.latest || []).filter(v => !known.has(v.id) && !known.has(key(v)));
-// «Հակիրճ»-ի ամենանոր ռիլն էլ է մտնում «Վերջինները» (ուղղահայաց պատուհանով)
-const shortNew = !SAMPLES && (V.shorts || [])[0] ? [{ ...V.shorts[0], project: "Հակիրճ", tall: true }] : [];
-const first = [...shortNew, ...inProj, ...loose].sort(newer)[0];
-const newest = first ? [first, ...[...shortNew, ...projects.map(p => inProj.find(v => v.project === p.title && v.id !== first.id)).filter(Boolean), ...loose].filter(v => v !== first).sort(newer)] : [];
+// ռիլերը ցուցադրվում են ուղղահայաց պատուհանով
+const reels = SAMPLES ? [] : (V.shorts || []).map(v => ({ ...v, project: "Հակիրճ", tall: true }));
+const newest = [...reels, ...inProj, ...loose].sort(newer).slice(0, 5);
 const tabs = [{ title: "Վերջինները", v: newest, all: S.socials.YouTube, allText: "Մեր YouTube ալիքը →" },
   ...projects.map(p => ({ ...p, all: `https://www.youtube.com/playlist?list=${p.id}`, allText: "Բոլոր թողարկումները YouTube-ում →" }))].filter(t => t.v.length);
 const sel = 0;
@@ -107,7 +106,7 @@ const leadHtml = lead ? `<article class="lead${lead.imageText ? " whole" : ""}">
       <p class="by">${fmt(latest.date)}</p>
     </article>` : "";
 // «Հակիրճ»՝ YouTube Shorts. շարքը երևում է, երբ կա գոնե 4 ռիլ
-const shorts = SAMPLES ? JSON.parse(fs.readFileSync(at("mock/shorts.json"), "utf8")) : (V.shorts || []).filter(v => !(newest[0] && newest[0].id === v.id)); // «Վերջինները»-ի մեծ պատուհանում արդեն երևացողը չենք կրկնում
+const shorts = SAMPLES ? JSON.parse(fs.readFileSync(at("mock/shorts.json"), "utf8")) : (V.shorts || []).filter(v => !newest.some(n => n.id === v.id)); // «Վերջինները»-ում արդեն երևացողները չենք կրկնում
 const short = v => `<a class="short" href="https://www.youtube.com/shorts/${esc(v.id)}" data-v="${esc(v.id)}" data-tall><span class="pic"><img src="${esc(v.image || `https://i.ytimg.com/vi/${v.id}/maxresdefault.jpg`)}" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg'" alt="" loading="lazy"></span><span class="t">${esc(v.title)}</span><span class="d">${fmt(v.date)}</span></a>`;
 const shortsHtml = shorts.length >= 4 ? `<section class="w shorts" id="shorts">
     <div class="sec"><h2 class="b">Հակիրճ</h2><a class="all" href="${url(S.socials.YouTube)}/shorts" target="_blank" rel="noopener">Բոլորը →</a></div>
