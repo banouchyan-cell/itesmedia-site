@@ -34,6 +34,11 @@ window.VIDEOS = {
  ],
  "shorts": [
   {
+   "id": "NmMxDvtv7uE",
+   "title": "Թրամփ. սպանվել է Իրանի գերագույն առաջնորդը",
+   "date": "2027-01-02"
+  },
+  {
    "id": "B9M-OxZuSnY",
    "title": "Օրվա 4 լուրը. 2 հունվարի",
    "date": "2027-01-02"
@@ -87,11 +92,6 @@ window.VIDEOS = {
    "id": "d4aqX-guW7E",
    "title": "ԱՄՆ-ն հարվածել է Կուբային",
    "date": "2026-12-28"
-  },
-  {
-   "id": "0X_GE2ZUyVk",
-   "title": "Օրվա 4 լուրը. 27 դեկտեմբերի",
-   "date": "2026-12-27"
   }
  ],
  "PLexGlDWyhJn_Vweezn5JVjwl87lwXd5SR": [
